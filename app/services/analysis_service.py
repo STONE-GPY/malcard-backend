@@ -24,7 +24,7 @@ def analyze_full(
         prosody_executed = True
         reason = "ready"
     else:
-        prosody_result = []
+        prosody_result = {}
         prosody_executed = False
         reason = evaluation_status
 
