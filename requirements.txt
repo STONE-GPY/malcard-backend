@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+python-multipart
+numpy
+librosa
+torch
+transformers
+praat-parselmouth
+regex
+matplotlib
+plotly
+dtaidistance
+google-cloud-texttospeech
+edge-tts
+gtts
+soundfile
