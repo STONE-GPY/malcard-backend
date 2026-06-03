@@ -22,9 +22,13 @@ def segments_to_syllable_boundaries(
         list of (t_start, t_end) per syllable.
     """
     if len(segments) != len(syllable_positions):
-        raise ValueError(
-            f"segments({len(segments)})와 syllable_positions({len(syllable_positions)}) 길이 불일치"
-        )
+        # Partial forced alignment: the learner (or even native) may yield
+        # fewer detected phonemes than the reference IPA token count.
+        # Gracefully truncate to the shorter side — the extra reference
+        # positions simply have no timing information and are dropped.
+        n = min(len(segments), len(syllable_positions))
+        segments = segments[:n]
+        syllable_positions = syllable_positions[:n]
 
     # ── 각 segment에 음절 인덱스 부여 ──────────────────────────────────────
     # 음절 시작 조건:
