@@ -5,6 +5,7 @@ core.generate_tts가 Google Cloud TTS를 우선 시도하고 실패 시 edge-tts
 폴백한다. 프런트엔드는 이 오디오 재생이 실패하면 브라우저 기본 TTS로
 한 번 더 폴백한다.
 """
+import logging
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Query
@@ -13,6 +14,7 @@ from fastapi.responses import FileResponse
 from core.tts import generate_tts
 
 router = APIRouter()
+log = logging.getLogger(__name__)
 
 # 억양 분석(native 기준음)과 동일한 캐시를 공유 → 같은 문장은 재합성하지 않음.
 _CACHE_DIR = Path("artifacts/tts_cache")
@@ -25,13 +27,11 @@ def tts(
 ):
     try:
         path = generate_tts(text, cache_dir=_CACHE_DIR, speed=speed)
-    except Exception as exc:  # 모든 엔진 실패 → 프런트가 브라우저 TTS로 폴백
-        import traceback
-
-        traceback.print_exc()
+    except Exception:  # 모든 엔진 실패 → 프런트가 브라우저 TTS로 폴백
+        log.exception("TTS synthesis failed")
         raise HTTPException(
             status_code=503,
-            detail={"code": "TTS_UNAVAILABLE", "message": str(exc)},
+            detail={"code": "TTS_UNAVAILABLE", "message": "TTS를 사용할 수 없어요."},
         )
 
     return FileResponse(
